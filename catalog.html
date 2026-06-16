@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>inRadius — Catalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Abhaya+Libre:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#000000;--ink:#ffffff;--ink-faint:rgba(255,255,255,.42);
+    --gold:#ffffff;--display:'Italiana',serif;--serif:'Abhaya Libre',serif;--sans:'Barlow',sans-serif;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{min-height:100%}
+  body{background:#080706;font-family:var(--serif);color:var(--ink);
+    display:flex;justify-content:center;align-items:flex-start;min-height:100vh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  .app{width:100%;max-width:430px;background:var(--bg);min-height:100vh;position:relative;
+    overflow-x:hidden;padding-bottom:30px;box-shadow:0 0 80px rgba(0,0,0,.9)}
+  @media(min-width:480px){body{padding:24px 0}.app{border-radius:28px;min-height:calc(100vh - 48px);overflow:hidden;border:1px solid #1d1d1d}}
+  a{color:inherit;text-decoration:none}::-webkit-scrollbar{display:none}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  .back{position:absolute;top:18px;left:16px;z-index:10;width:38px;height:38px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);backdrop-filter:blur(4px);cursor:pointer;
+    display:grid;place-items:center;transition:border-color .25s,background .25s}
+  .back:hover{border-color:var(--gold);background:rgba(0,0,0,.6)}.back:active{transform:scale(.95)}
+  .back svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+  .mast{text-align:center;padding:36px 20px 0;animation:rise .7s var(--ease) both}
+  .mast .kick{font-family:var(--sans);font-weight:400;font-size:10px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);opacity:.92}
+  .mast h1{font-family:var(--display);font-size:52px;line-height:1;letter-spacing:.03em;margin-top:9px}
+  .mast .rule{width:30px;height:1px;margin:16px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+  .label{display:flex;align-items:center;gap:16px;padding:30px 22px 14px;animation:rise .7s var(--ease) .05s both}
+  .label .t{font-family:var(--serif);font-size:17px;letter-spacing:.06em;text-align:center;white-space:nowrap}
+  .label .t em{font-style:italic;color:var(--gold)}
+  .label::before,.label::after{content:"";flex:1;height:1px}
+  .label::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.16))}
+  .label::after{background:linear-gradient(90deg,rgba(255,255,255,.16),transparent)}
+
+  .featured{display:block;margin:0 18px;border-radius:14px;overflow:hidden;position:relative;cursor:pointer;
+    height:196px;background:#16110d center/cover no-repeat;box-shadow:0 20px 44px rgba(0,0,0,.55);
+    animation:rise .7s var(--ease) .08s both;transition:transform .3s var(--ease)}
+  .featured:hover{transform:translateY(-3px)}.featured:active{transform:scale(.99)}
+  .featured::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .featured .ov{position:absolute;inset:0;background:linear-gradient(105deg,rgba(0,0,0,.7),rgba(0,0,0,.26) 55%,rgba(0,0,0,.56))}
+  .featured .fx{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px}
+  .featured .fk{font-family:var(--display);font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+  .featured .ft{font-family:var(--display);font-size:42px;letter-spacing:.04em;line-height:1;margin:9px 0 11px}
+  .featured .fs{font-family:var(--display);font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,255,255,.76)}
+
+  .grid{display:grid;gap:18px 13px;padding:22px 18px 0}
+  .grid.g3{grid-template-columns:repeat(3,1fr)}
+  .grid.g2{grid-template-columns:repeat(2,1fr);margin-top:6px}
+  .tile{display:flex;flex-direction:column;gap:8px;cursor:pointer;animation:rise .6s var(--ease) both}
+  .card{display:block;position:relative;border-radius:12px;overflow:hidden;
+    background:#16110d center/cover no-repeat;box-shadow:0 12px 26px rgba(0,0,0,.42);
+    transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+  .g3 .card{aspect-ratio:3/4}
+  .g2 .card{aspect-ratio:4/5}
+  .g2 .cap .nm{font-size:18px}
+  .g2 .card .info p{font-size:11px}
+  .tile:hover .card{transform:translateY(-4px);box-shadow:0 18px 34px rgba(0,0,0,.55)}
+  .tile:active .card{transform:scale(.985)}
+  .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+  .fav{position:absolute;top:8px;right:8px;z-index:5;width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;
+    background:rgba(0,0,0,.42);backdrop-filter:blur(4px);display:grid;place-items:center;transition:background .2s,transform .15s var(--ease)}
+  .fav:hover{background:rgba(0,0,0,.62)}.fav:active{transform:scale(.85)}
+  .fav svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.7;transition:fill .2s,transform .2s var(--ease)}
+  .fav.on svg{fill:#fff;stroke:#fff;transform:scale(1.08)}
+  .featured .fav{width:34px;height:34px}.featured .fav svg{width:18px;height:18px}
+  .card .info{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:14px 11px 11px;
+    background:linear-gradient(to top,rgba(0,0,0,.88),rgba(0,0,0,.35) 60%,rgba(0,0,0,0));
+    opacity:0;transform:translateY(8px);transition:opacity .28s var(--ease),transform .28s var(--ease);pointer-events:none}
+  .tile:hover .card .info{opacity:1;transform:none}
+  .card .info p{font-family:var(--sans);font-weight:300;font-size:10px;line-height:1.55;color:#fff;letter-spacing:.01em}
+  .featured .info{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:18px 18px 14px;
+    background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0));opacity:0;transform:translateY(8px);
+    transition:opacity .3s var(--ease),transform .3s var(--ease);pointer-events:none}
+  .featured:hover .info{opacity:1;transform:none}
+  .featured .info p{font-family:var(--sans);font-weight:300;font-size:12px;line-height:1.5;color:#fff}
+
+  .cap{text-align:center;padding:0 2px}
+  .cap .nm{font-family:var(--display);font-size:15px;letter-spacing:.05em;line-height:1.1}
+  .cap .meta{margin-top:5px;font-family:var(--sans);font-weight:300;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+
+  .brandmark{display:flex;justify-content:center;padding:30px 0 14px}
+  .brandmark svg{width:42px;height:42px;fill:none;stroke:var(--ink);stroke-width:1.3;opacity:.85;cursor:pointer;transition:opacity .2s}
+  .brandmark svg:hover{opacity:1}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <button class="back" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+
+  <header class="mast">
+    <div class="kick">Around Leuven</div>
+    <h1 id="title">Dinner</h1>
+    <div class="rule"></div>
+  </header>
+
+  <div class="label"><span class="t">New <em>place</em></span></div>
+  <div id="featuredHost"></div>
+
+  <div class="label"><span class="t" id="labelA">Selection</span></div>
+  <main class="grid g3" id="gridA"></main>
+
+  <div class="label"><span class="t">More <em>around town</em></span></div>
+  <main class="grid g2" id="gridB"></main>
+
+  <div class="brandmark" id="brandmark">
+    <svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="9"/><circle cx="24" cy="32" r="9"/><circle cx="16" cy="24" r="9"/><circle cx="32" cy="24" r="9"/></svg>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function U(id){ return "https://images.unsplash.com/"+id+"?w=640&q=80&auto=format&fit=crop"; }
+  var PROFILE="sovare_7.html";
+
+  /* helper: turn a places list + image pool into card objects */
+  function build(places, pics){
+    return places.map(function(p,i){
+      return {src:p.src||U(pics[i%pics.length]), name:p.name, sub:p.sub, desc:p.desc};
+    });
+  }
+
+  var MEALS={
+    breakfast:{
+      title:"Breakfast", label:"This <em>morning</em>",
+      featured:{src:U("photo-1533089860892-a7c6f0a88666"),kicker:"New · Bakehouse",ftitle:"Aurora",sub:"All-day breakfast & coffee",desc:"Sourdough, viennoiserie and slow-brewed coffee from dawn."},
+      pics:["photo-1533089860892-a7c6f0a88666","photo-1554118811-1e0d58224f24","photo-1517701550927-30cf4ba1dba5","photo-1525351484163-7529414344d8","photo-1484723091739-30a097e8f929","photo-1442512595331-e89e73853f31","photo-1495474472287-4d71bcdd2085","photo-1490474418585-ba9bad8fd0ea"],
+      places:[
+        {name:"Yolk",sub:"Brunch",desc:"All-day eggs and fluffy buttermilk pancakes."},
+        {name:"Oat & Co",sub:"Vegan",desc:"Plant-based bowls and oat-milk lattes."},
+        {name:"The Kettle",sub:"Tea house",desc:"Loose-leaf teas and warm scones."},
+        {name:"Granela",sub:"Healthy",desc:"Granola, smoothies and açaí bowls."},
+        {name:"Maison Croissant",sub:"French",desc:"Butter croissants baked every hour."},
+        {name:"Café Lumen",sub:"Coffee",desc:"Single-origin espresso and pastries."},
+        {name:"Berry & Bloom",sub:"Brunch",desc:"Ricotta, berries and honeycomb toast."},
+        {name:"Sunny Side",sub:"Diner",desc:"Classic breakfast platters and bottomless filter."},
+        {name:"Matcha Room",sub:"Japanese",desc:"Matcha, mochi and morning sets."},
+        {name:"The Porridge Bar",sub:"Healthy",desc:"Warm grains with seasonal toppings."},
+        {name:"Avo Lab",sub:"Brunch",desc:"Avocado toast, ten different ways."},
+        {name:"Crêpe & Co",sub:"French",desc:"Sweet and savoury crêpes to order."},
+        {name:"First Light",sub:"Coffee",desc:"A quiet corner for early risers."},
+        {name:"Toastery",sub:"Brunch",desc:"Stacked toasts and proper drip coffee."}
+      ]
+    },
+    lunch:{
+      title:"Lunch", label:"Midday <em>picks</em>",
+      featured:{src:U("photo-1547592180-85f173990554"),kicker:"New · Bistro",ftitle:"Midi",sub:"Seasonal lunch plates",desc:"A short, market-led lunch menu that changes weekly."},
+      pics:["photo-1547592180-85f173990554","photo-1555939594-58d7cb561ad1","photo-1512621776951-a57141f2eefd","photo-1455619452474-d2be8b1e70cd","photo-1551183053-bf91a1d81141","photo-1540189549336-e6e99c3679fe","photo-1414235077428-338989a2e8c0","photo-1565299624946-b28f40a0ae38"],
+      places:[
+        {name:"Bowl & Co",sub:"Healthy",desc:"Grain bowls built to order."},
+        {name:"Trattoria Sole",sub:"Italian",desc:"Fresh pasta and warm focaccia."},
+        {name:"Banh Mi House",sub:"Vietnamese",desc:"Baguettes, herbs and quick pickles."},
+        {name:"The Greenhouse",sub:"Vegan",desc:"Garden plates and cold-pressed juice."},
+        {name:"Soup & Bread",sub:"Comfort",desc:"Daily soups with sourdough."},
+        {name:"Taquería Sur",sub:"Mexican",desc:"Street tacos and fresh salsa."},
+        {name:"Falafel Bar",sub:"Levantine",desc:"Falafel wraps and mezze plates."},
+        {name:"Poke Lab",sub:"Hawaiian",desc:"Build-your-own poke bowls."},
+        {name:"The Deli",sub:"Sandwiches",desc:"Stacked sandwiches and crunchy slaws."},
+        {name:"Curry House",sub:"Indian",desc:"Thali plates and fresh naan."},
+        {name:"Ramen Koku",sub:"Japanese",desc:"Rich broths and springy noodles."},
+        {name:"Saladerie",sub:"Healthy",desc:"Seasonal salads and house dressings."},
+        {name:"Burger Atelier",sub:"Grill",desc:"Smash burgers and hand-cut fries."},
+        {name:"Mezze",sub:"Greek",desc:"Souvlaki and warm pita platters."}
+      ]
+    },
+    dinner:{
+      title:"Dinner", label:"Tonight's <em>selection</em>",
+      featured:{flat:true,src:"assets/roco.jpg",name:"ROCO.Co",desc:"Design-led dining in a hushed library setting."},
+      first6:[
+        {src:"assets/fernando.jpg",name:"Fernando",sub:"Cocktail bar",desc:"Sherry-driven cocktails and late-night small bites."},
+        {src:"assets/luna.jpg",name:"Luna Atelier",sub:"Fusion",desc:"Playful East-meets-Med plates in a buzzy room."},
+        {src:"assets/harvest.jpg",name:"The Harvest",sub:"Seasonal",desc:"A market-led tasting menu that changes with the day."},
+        {src:"assets/wagyu.jpg",name:"Wagyu Room",sub:"Grill",desc:"Truffle-laced wagyu and a seat at the chef's counter."},
+        {src:"assets/tofu.jpg",name:"Tofu Frito",sub:"Asian",desc:"Crispy tofu, bold sauces and izakaya energy."},
+        {src:"assets/hikari.jpg",name:"Maison Hikari",sub:"Japanese",desc:"Quiet omakase and seasonal kaiseki courses."}
+      ],
+      rest:[
+        {src:"assets/asteria.jpg",name:"Astéria",sub:"Greek",desc:"Refined Greek dining beneath a vaulted ceiling."},
+        {src:"assets/capella.jpg",name:"Capella",sub:"Fine dining",desc:"Garden-room fine dining with a seasonal menu."},
+        {src:"assets/steak.jpg",name:"The Cut",sub:"Steakhouse",desc:"Dry-aged cuts grilled over open fire."},
+        {src:"assets/wine.jpg",name:"Vinōteca",sub:"Wine bar",desc:"Natural wines and sharing plates in a candle-lit cellar."},
+        {src:U("photo-1551183053-bf91a1d81141"),name:"Bottega Nera",sub:"Italian",desc:"Hand-rolled pasta and amari by candlelight."},
+        {src:U("photo-1529692236671-f1f6cf9683ba"),name:"Ember & Oak",sub:"Grill",desc:"Wood-fired sharing plates and natural wine."},
+        {src:U("photo-1579871494447-9811cf80d66c"),name:"Koji",sub:"Japanese",desc:"Robata skewers and a deep sake list."},
+        {src:U("photo-1576402187878-974f70c890a5"),name:"Le Petit Marché",sub:"French",desc:"Bistro classics done simply and well."},
+        {src:U("photo-1585937421612-70a008356fbe"),name:"Saffron",sub:"Indian",desc:"Slow-cooked curries and tandoor breads."},
+        {src:U("photo-1467003909585-2f8a72700288"),name:"Nord",sub:"Nordic",desc:"Foraged, fermented and beautifully plated."},
+        {src:U("photo-1569718212165-3a8278d5f624"),name:"Bahn",sub:"Vietnamese",desc:"Pho, fresh herbs and bright street-food flavours."},
+        {src:U("photo-1515443961218-a51367888e4b"),name:"Olivar",sub:"Spanish",desc:"Tapas, jamón and sherry by the glass."},
+        {src:U("photo-1514516345957-556ca7d90a29"),name:"Cendre",sub:"Modern",desc:"Live-fire tasting in a raw-concrete room."},
+        {src:U("photo-1559737558-2f5a35f4523b"),name:"Mará",sub:"Seafood",desc:"Day-boat fish and chilled shellfish towers."}
+      ]
+    },
+    apero:{
+      title:"Apéro", label:"Golden <em>hour</em>",
+      featured:{src:U("photo-1470337458703-46ad1756a187"),kicker:"New · Bar",ftitle:"Vermut",sub:"Aperitivo & small bites",desc:"Vermouth on tap, olives and a slow start to the evening."},
+      pics:["photo-1470337458703-46ad1756a187","photo-1551024709-8f23befc6f87","photo-1510812431401-41d2bd2722f3","photo-1452195100486-9cc805987862","photo-1514516345957-556ca7d90a29","photo-1521305916504-4a1121188589","photo-1535958636474-b021ee887b13","photo-1556679343-c7306c1976bc"],
+      places:[
+        {name:"Spritz Society",sub:"Cocktails",desc:"Aperol, Campari and plenty of bubbles."},
+        {name:"La Cava",sub:"Wine bar",desc:"Cava, sherry and small bites."},
+        {name:"Bodega Norte",sub:"Tapas",desc:"Jamón, anchovies and good bread."},
+        {name:"Gin Lane",sub:"Gin bar",desc:"Botanical gins and house tonics."},
+        {name:"The Terrace",sub:"Rooftop",desc:"Golden-hour drinks with a view."},
+        {name:"Olive & Brine",sub:"Snacks",desc:"Marinated olives and salted almonds."},
+        {name:"Fizz",sub:"Champagne",desc:"Grower fizz by the glass."},
+        {name:"Negroni Club",sub:"Cocktails",desc:"Stirred, bitter and beautiful."},
+        {name:"Cheese Cellar",sub:"Fromagerie",desc:"Curated boards and natural wine."},
+        {name:"Sake & Co",sub:"Japanese",desc:"Sake flights and edamame."},
+        {name:"Mezcalería",sub:"Agave",desc:"Mezcal, tajín and citrus."},
+        {name:"Charcuterie",sub:"Deli bar",desc:"Cured meats and crisp pickles."},
+        {name:"The Cellar",sub:"Wine",desc:"Natural wines by candlelight."},
+        {name:"Sundowner",sub:"Cocktails",desc:"Tiki drinks and a sea breeze."}
+      ]
+    }
+  };
+
+  function param(){
+    var m=(location.search.match(/[?&]meal=([^&]+)/)||[])[1];
+    if(!m && location.hash) m=location.hash.replace("#","");
+    return (m||"dinner").toLowerCase();
+  }
+  var meal=param(); var D=MEALS[meal]||MEALS.dinner;
+
+  document.getElementById("title").textContent=D.title;
+  document.getElementById("labelA").innerHTML=D.label;
+  document.title="inRadius — "+D.title;
+
+  // featured
+  var f=D.featured, fHost=document.getElementById("featuredHost");
+  var HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.8-9.7-9.3C.9 8.5 2.6 5.5 5.7 5.5c1.9 0 3.2 1.1 4.3 2.6C11.1 6.6 12.4 5.5 14.3 5.5c3.1 0 4.8 3 3.4 6.2C19.5 16.2 12 21 12 21z"/></svg>';
+  var fName=f.name||f.ftitle;
+  fHost.innerHTML='<a class="featured" data-name="'+fName+'" style="background-image:url(\''+f.src+'\')">'+
+    (f.flat?'':'<div class="ov"></div><div class="fx"><div class="fk">'+f.kicker+'</div><div class="ft">'+f.ftitle+'</div><div class="fs">'+f.sub+'</div></div>')+
+    '<button class="fav" aria-label="Save '+fName+'">'+HEART+'</button>'+
+    '<div class="info"><p>'+f.desc+'</p></div>'+
+  '</a>';
+
+  // cards
+  var first6, rest;
+  if(D.first6){ first6=D.first6; rest=D.rest; }
+  else { var all=build(D.places, D.pics); first6=all.slice(0,6); rest=all.slice(6); }
+
+  var dly=0.10;
+  function card(c){
+    var d=(dly=Math.min(dly+0.045,1.0)).toFixed(2);
+    return '<div class="tile" data-name="'+c.name+'" style="animation-delay:'+d+'s">'+
+      '<a class="card" style="background-image:url(\''+c.src+'\')">'+
+        '<button class="fav" aria-label="Save '+c.name+'">'+HEART+'</button>'+
+        '<div class="info"><p>'+c.desc+'</p></div>'+
+      '</a>'+
+      '<div class="cap"><div class="nm">'+c.name+'</div><div class="meta">'+c.sub+'</div></div>'+
+    '</div>';
+  }
+  document.getElementById("gridA").innerHTML=first6.map(card).join("");
+  document.getElementById("gridB").innerHTML=rest.map(card).join("");
+
+  // navigation
+  document.querySelectorAll(".tile, .featured").forEach(function(el){
+    el.addEventListener("click", function(){ window.location.href=PROFILE; });
+  });
+  document.getElementById("back").addEventListener("click", function(){
+    if(document.referrer && /home\.html/.test(document.referrer)) history.back(); else window.location.href="home.html";
+  });
+  document.getElementById("brandmark").addEventListener("click", function(){ window.location.href="home.html"; });
+
+  // favorites
+  var favs={}; try{ favs=JSON.parse(localStorage.getItem("inradius_favs")||"{}"); }catch(e){}
+  function save(){ try{ localStorage.setItem("inradius_favs", JSON.stringify(favs)); }catch(e){} }
+  document.querySelectorAll(".fav").forEach(function(btn){
+    var host=btn.closest("[data-name]"), name=host?host.dataset.name:"", key=meal+"::"+name;
+    if(favs[key]) btn.classList.add("on");
+    btn.addEventListener("click", function(e){
+      e.preventDefault(); e.stopPropagation();
+      var on=btn.classList.toggle("on"); if(on) favs[key]=1; else delete favs[key]; save();
+    });
+  });
+})();
+</script>
+</body>
+</html>

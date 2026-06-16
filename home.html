@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>inRadius — Leuven</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Abhaya+Libre:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#000000;--panel:#141312;--panel-2:#1b1917;--ink:#ffffff;
+    --ink-dim:rgba(255,255,255,.72);--ink-faint:rgba(255,255,255,.45);
+    --gold:#c9a86a;--radius:18px;
+    --display:'Italiana',serif;--serif:'Abhaya Libre',serif;--sans:'Barlow',sans-serif;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{min-height:100%}
+  body{background:#0a0908;font-family:var(--serif);color:var(--ink);
+    display:flex;justify-content:center;align-items:flex-start;min-height:100vh;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  .app{width:100%;max-width:430px;background:var(--bg);min-height:100vh;position:relative;
+    overflow-x:hidden;padding-bottom:34px;box-shadow:0 0 80px rgba(0,0,0,.9)}
+  @media(min-width:480px){body{padding:24px 0}.app{border-radius:28px;min-height:calc(100vh - 48px);overflow:hidden;border:1px solid #1d1d1d}}
+  a{color:inherit;text-decoration:none}::-webkit-scrollbar{display:none}
+  img{display:block}
+
+  /* fade-in on first paint */
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .rise{animation:rise .5s var(--ease) both}
+
+  /* ---------- MASTHEAD ---------- */
+  .masthead{text-align:center;padding:30px 20px 14px}
+  .masthead .sub{font-family:var(--display);font-size:23px;letter-spacing:.05em;opacity:.92;margin-bottom:-13px}
+  .masthead .city{font-family:var(--display);font-size:74px;line-height:.92;letter-spacing:.015em}
+  @media(max-width:380px){.masthead .city{font-size:62px}}
+
+  /* ---------- SEARCH + FILTERS ---------- */
+  .search{display:flex;align-items:center;gap:11px;margin:6px 20px 0;
+    background:var(--panel);border:1px solid #201d1b;border-radius:var(--radius);
+    padding:13px 15px;transition:border-color .2s var(--ease),box-shadow .2s}
+  .search:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,106,.12)}
+  .search .mag{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink-faint);stroke-width:2;stroke-linecap:round}
+  .search input{flex:1;background:none;border:none;outline:none;color:var(--ink);font-family:var(--serif);font-size:15px}
+  .search input::placeholder{color:var(--ink-faint)}
+  .search .clear{display:none;background:none;border:none;cursor:pointer;color:var(--ink-faint);font-size:18px;line-height:1;padding:2px 4px}
+  .search.has-q .clear{display:block}
+
+  .chips{display:flex;gap:9px;overflow-x:auto;padding:14px 20px 2px;scroll-snap-type:x proximity}
+  .chip{flex:none;scroll-snap-align:start;cursor:pointer;background:#201d1b;border:1px solid transparent;
+    border-radius:999px;color:var(--ink-dim);font-family:var(--sans);font-size:13px;font-weight:500;
+    padding:8px 15px;transition:all .2s var(--ease);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  .chip:hover{color:var(--ink)}
+  .chip:active{transform:scale(.96)}
+  .chip.active{background:var(--ink);color:#000;border-color:var(--ink)}
+  .chip[data-cat="open"] .led{width:6px;height:6px;border-radius:50%;background:#9fd6a0;box-shadow:0 0 0 3px rgba(159,214,160,.18)}
+  .chip[data-cat="open"].active .led{background:#1a7d3e;box-shadow:none}
+
+  /* ---------- EDITORIAL: FEATURED POSTERS ---------- */
+  .sec-eyebrow{font-family:var(--sans);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-faint);padding:22px 20px 4px}
+  .posters{display:flex;gap:16px;overflow-x:auto;padding:6px 0 8px;scroll-snap-type:x mandatory;scroll-padding-left:calc((100% - 300px)/2)}
+  .posters::before,.posters::after{content:"";flex:none;width:calc((100% - 300px)/2 - 8px)}
+  .poster{flex:none;width:300px;aspect-ratio:300/430;scroll-snap-align:center;border-radius:14px;overflow:hidden;
+    position:relative;cursor:pointer;background:#1b1b1b center/cover no-repeat;
+    box-shadow:0 18px 44px rgba(0,0,0,.6);transition:transform .3s var(--ease)}
+  .poster:active{transform:scale(.985)}
+  .poster .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.5) 0%,rgba(0,0,0,.08) 28%,rgba(0,0,0,.12) 64%,rgba(0,0,0,.72) 100%)}
+  .poster .corner{position:absolute;top:16px;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}
+  .poster .corner.l{left:18px}.poster .corner.r{right:18px}
+  .poster .corner svg{width:18px;height:18px;fill:#fff;opacity:.92}
+  .poster .corner small{font-family:var(--sans);font-size:7px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+  .poster .head{position:absolute;top:54px;left:0;right:0;text-align:center;z-index:2;padding:0 24px}
+  .poster .head .kicker{font-family:var(--display);font-size:11px;letter-spacing:.42em;color:rgba(255,255,255,.8)}
+  .poster .head .title{font-family:var(--display);font-size:38px;letter-spacing:.06em;margin-top:7px;line-height:1}
+  .poster .head .tagline{font-family:var(--sans);font-size:7.5px;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,255,255,.72);margin-top:9px}
+  .poster .foot{position:absolute;bottom:18px;left:0;right:0;text-align:center;z-index:2}
+  .poster .foot .mark{width:20px;height:20px;margin:0 auto 7px;opacity:.9}
+  .status{display:inline-flex;align-items:center;gap:6px;font-family:var(--sans);font-size:9px;font-weight:600;
+    letter-spacing:.16em;text-transform:uppercase;padding:4px 11px;border-radius:999px;border:1px solid currentColor}
+  .status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .status.open{color:#9fd6a0}.status.closed{color:#d68f8f}
+  .poster.is-closed .scrim{background:linear-gradient(to bottom,rgba(0,0,0,.62) 0%,rgba(0,0,0,.4) 40%,rgba(0,0,0,.5) 70%,rgba(0,0,0,.82) 100%)}
+  .poster.is-closed .head,.poster.is-closed .corner{opacity:.78}
+
+  /* ---------- ACTIONS ---------- */
+  .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:22px 20px 0}
+  .action{background:var(--panel);border:1px solid #201d1b;border-radius:var(--radius);cursor:pointer;color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 8px;
+    transition:background .2s var(--ease),transform .15s var(--ease),border-color .2s}
+  .action:hover{background:var(--panel-2);border-color:#2c2825;transform:translateY(-2px)}
+  .action:active{transform:scale(.97)}
+  .action svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .action span{font-family:var(--serif);font-size:14px;letter-spacing:.01em}
+
+  /* ---------- PROMOS ---------- */
+  .promos{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 20px 0}
+  .promo{position:relative;height:118px;border-radius:14px;overflow:hidden;cursor:pointer;background:#1b1b1b center/cover no-repeat;
+    box-shadow:0 10px 26px rgba(0,0,0,.4);transition:transform .2s var(--ease)}
+  .promo:hover{transform:translateY(-2px)}.promo:active{transform:scale(.98)}
+  .promo .ov{position:absolute;inset:0}
+  .promo.photo .ov{background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,.15))}
+  .promo.sale{background:linear-gradient(150deg,#a4302b,#6f1714)}
+  .promo .txt{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:16px;font-family:var(--display);line-height:1.06}
+  .promo .txt .big{font-size:24px;letter-spacing:.02em}
+  .promo.sale .pct{position:absolute;top:12px;right:14px;z-index:2;font-family:var(--display);font-size:30px;color:rgba(255,255,255,.28)}
+  .promo.sale .lbl{position:absolute;top:24px;right:14px;z-index:2;font-family:var(--sans);font-size:7px;letter-spacing:.3em;color:rgba(255,255,255,.6)}
+
+  /* ---------- DINING-TIME BANNERS ---------- */
+  .meals{display:flex;flex-direction:column;gap:14px;padding:28px 20px 0}
+  .meals .lead{font-family:var(--sans);font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--ink-faint);text-align:center;margin-bottom:2px}
+  .meal{position:relative;height:150px;border-radius:14px;overflow:hidden;cursor:pointer;background:#1b1b1b center/cover no-repeat;
+    box-shadow:0 12px 28px rgba(0,0,0,.4);transition:transform .2s var(--ease)}
+  .meal:hover{transform:translateY(-2px)}.meal:active{transform:scale(.985)}
+  .meal .ov{position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.5),rgba(0,0,0,.12),rgba(0,0,0,.5))}
+  .meal .txt{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center}
+  .meal h3{font-family:var(--display);font-weight:400;font-size:46px;letter-spacing:.05em;text-shadow:0 2px 16px rgba(0,0,0,.55)}
+  @media(max-width:380px){.meal h3{font-size:40px}}
+  .meal.now{box-shadow:0 0 0 1.5px var(--gold),0 12px 28px rgba(0,0,0,.45)}
+  .meal .nowtag{position:absolute;top:12px;right:12px;z-index:3;display:none;align-items:center;gap:5px;
+    background:rgba(0,0,0,.55);backdrop-filter:blur(4px);border:1px solid var(--gold);color:var(--gold);
+    font-family:var(--sans);font-size:8px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+  .meal .nowtag::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold)}
+  .meal.now .nowtag{display:inline-flex}
+
+  /* ---------- DISCOVER ---------- */
+  .discover{position:relative;margin:14px 20px 0;height:150px;border-radius:14px;overflow:hidden;cursor:pointer;
+    background:#1b1b1b center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.45);transition:transform .2s var(--ease)}
+  .discover:hover{transform:translateY(-2px)}.discover:active{transform:scale(.985)}
+  .discover .ov{position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.55),rgba(0,0,0,.2),rgba(0,0,0,.55))}
+  .discover .txt{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 22px}
+  .discover .txt h2{font-family:var(--display);font-weight:400;font-size:33px;line-height:1.04;letter-spacing:.02em;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+
+  /* ---------- SEARCH RESULTS ---------- */
+  .results{display:none;padding:18px 20px 0}
+  .results.show{display:block}
+  .results .rhead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+  .results .rhead h2{font-family:var(--sans);font-size:16px;font-weight:600}
+  .results .rhead .count{font-family:var(--sans);font-size:12px;color:var(--ink-faint)}
+  .rcard{display:flex;gap:13px;align-items:center;cursor:pointer;background:var(--panel);border:1px solid #1a1a1a;
+    border-radius:14px;padding:10px;margin-bottom:12px;transition:border-color .2s var(--ease),transform .15s var(--ease)}
+  .rcard:hover{border-color:#2c2825;transform:translateX(2px)}.rcard:active{transform:scale(.99)}
+  .rcard .thumb{width:76px;height:76px;border-radius:11px;flex:none;background:#1b1b1b center/cover no-repeat}
+  .rcard .info{flex:1;min-width:0}
+  .rcard .n{font-family:var(--sans);font-size:16px;font-weight:600;line-height:1.15}
+  .rcard .tags{color:var(--ink-faint);font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rcard .row{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:var(--ink-dim)}
+  .rcard .row .star{color:var(--gold);display:inline-flex;align-items:center;gap:3px;font-weight:600}
+  .rcard .row .star svg{width:11px;height:11px;fill:var(--gold)}
+  .rcard .row .open{color:#9fd6a0}.rcard .row .closed{color:#d68f8f}
+  .rcard .row .dot{width:3px;height:3px;border-radius:50%;background:var(--ink-faint)}
+  .rcard .go{margin-left:auto;flex:none;color:var(--ink-faint)}
+  .rcard .go svg{width:18px;height:18px;fill:currentColor}
+  .empty{text-align:center;color:var(--ink-faint);font-size:14px;padding:34px 20px}
+  .empty .big{font-family:var(--display);font-size:24px;color:var(--ink-dim);margin-bottom:6px}
+
+  /* ---------- BRAND MARK ---------- */
+  .brandmark{display:flex;justify-content:center;padding:26px 0 10px}
+  .brandmark svg{width:44px;height:44px;fill:none;stroke:var(--ink);stroke-width:1.4;opacity:.92;cursor:pointer}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#161616;border:1px solid #2e2e2e;
+    color:var(--ink);font-size:13px;padding:10px 20px;border-radius:30px;z-index:60;opacity:0;pointer-events:none;
+    transition:opacity .25s,transform .25s var(--ease)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- MASTHEAD -->
+  <header class="masthead rise">
+    <div class="sub">inRadius</div>
+    <div class="city">Leuven</div>
+  </header>
+
+  <!-- SEARCH -->
+  <div class="search rise" id="search">
+    <svg class="mag" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input id="searchInput" type="text" inputmode="search" placeholder="Search places, food, vibes…" aria-label="Search">
+    <button class="clear" id="clearSearch" aria-label="Clear">✕</button>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="chips" id="chips" role="tablist" aria-label="Filters">
+    <button class="chip active" data-cat="all">All</button>
+    <button class="chip" data-cat="open"><span class="led"></span>Open now</button>
+    <button class="chip" data-cat="coffee">Coffee</button>
+    <button class="chip" data-cat="brunch">Brunch</button>
+    <button class="chip" data-cat="dinner">Dinner</button>
+    <button class="chip" data-cat="wine">Wine bar</button>
+    <button class="chip" data-cat="terrace">Terrace</button>
+    <button class="chip" data-cat="vegan">Vegan</button>
+  </div>
+
+  <!-- ====== EDITORIAL (default view) ====== -->
+  <div id="editorial">
+    <div class="sec-eyebrow">Featured this week</div>
+    <section class="posters" id="posters" aria-label="Featured places"></section>
+
+    <section class="actions">
+      <button class="action" data-act="delivery">
+        <svg viewBox="0 0 32 32"><circle cx="7" cy="24" r="3.2"/><circle cx="24" cy="24" r="3.2"/><path d="M10 24h11M4 14h7l3 7M11 14l1.5-5h4M19 12h4l3 7v5h-2"/></svg>
+        <span>Delivery</span>
+      </button>
+      <button class="action" data-act="pickup">
+        <svg viewBox="0 0 32 32"><path d="M7 13h18l-1.4 13a1 1 0 0 1-1 .9H9.4a1 1 0 0 1-1-.9L7 13z"/><path d="M6 13l3-5h14l3 5M16 8V5M12 18v4M20 18v4"/></svg>
+        <span>Pickup</span>
+      </button>
+      <button class="action" data-act="booking">
+        <svg viewBox="0 0 32 32"><rect x="6" y="8" width="20" height="19" rx="2.4"/><path d="M6 13h20M11 5v5M21 5v5M11 18h4M11 22h8"/></svg>
+        <span>Booking</span>
+      </button>
+    </section>
+
+    <section class="promos">
+      <button class="promo photo" data-act="freetable" style="background-image:url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80&auto=format&fit=crop')">
+        <div class="ov"></div><div class="txt"><span class="big">FREE TABLE<br>TODAY</span></div>
+      </button>
+      <button class="promo sale" data-act="sale">
+        <div class="pct">%</div><div class="lbl">GREAT SALE</div>
+        <div class="txt"><span class="big">GREAT SALE<br>TODAY</span></div>
+      </button>
+    </section>
+
+    <section class="meals" id="meals">
+      <div class="lead">What are you in the mood for?</div>
+      <button class="meal" data-meal="breakfast" style="background-image:url('https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&q=80&auto=format&fit=crop')"><div class="ov"></div><span class="nowtag">Now</span><div class="txt"><h3>BREAKFAST</h3></div></button>
+      <button class="meal" data-meal="lunch" style="background-image:url('https://images.unsplash.com/photo-1547592180-85f173990554?w=800&q=80&auto=format&fit=crop')"><div class="ov"></div><span class="nowtag">Now</span><div class="txt"><h3>LUNCH</h3></div></button>
+      <button class="meal" data-meal="dinner" style="background-image:url('https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=80&auto=format&fit=crop')"><div class="ov"></div><span class="nowtag">Now</span><div class="txt"><h3>DINNER</h3></div></button>
+      <button class="meal" data-meal="apero" style="background-image:url('https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=800&q=80&auto=format&fit=crop')"><div class="ov"></div><span class="nowtag">Now</span><div class="txt"><h3>APERO</h3></div></button>
+    </section>
+
+    <button class="discover" data-act="discover" style="background-image:url('https://images.unsplash.com/photo-1481833761820-0509d3217039?w=800&q=80&auto=format&fit=crop')">
+      <div class="ov"></div><div class="txt"><h2>DISCOVER<br>SOMETHING NEW</h2></div>
+    </button>
+  </div>
+
+  <!-- ====== RESULTS (search / filter view) ====== -->
+  <section class="results" id="results" aria-live="polite"></section>
+
+  <!-- BRAND MARK -->
+  <div class="brandmark" id="brandmark">
+    <svg viewBox="0 0 48 48" aria-label="inRadius"><circle cx="24" cy="16" r="9"/><circle cx="24" cy="32" r="9"/><circle cx="16" cy="24" r="9"/><circle cx="32" cy="24" r="9"/></svg>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var IMG = "https://images.unsplash.com/";
+  function im(id,w){ return IMG+id+"?w="+(w||700)+"&q=80&auto=format&fit=crop"; }
+  var H = function(o,c){ return [o*60, Math.round(c*60)]; };
+
+  var STAR='<svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7L12 16l-6.3 4.3 2.3-7-6-4.4h7.6z"/></svg>';
+  var FLOWER='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><circle cx="12" cy="17" r="4"/><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/></svg>';
+  var CHEV='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6z"/></svg>';
+
+  /* ===== PLACES — single source of truth for posters + search =====
+     hours: index 0=Sun…6=Sat, [openMin,closeMin] or null. cats drive filters. */
+  var PLACES = [
+    { id:"sovare", name:"SOVARE", featured:true, link:"sovare_7.html",
+      poster:{ glyph:FLOWER, kicker:"COFFEE BAR", title:"SOVARE", tagline:"Naamsestraat 39 · Leuven" },
+      img:im("photo-1453614512568-c4024d13c247"), rating:4.9, dist:0.3,
+      cats:["coffee","brunch","vegan","terrace"], tags:"Coffee bar · Bakery · Vegan",
+      hours:[null,H(9,18),H(9,18),H(9,18),H(9,18),H(9,18),H(10,16)] },
+    { id:"koki", name:"KÖKI", featured:true, link:null,
+      poster:{ glyph:STAR, kicker:"THE", title:"COCKTAIL", tagline:"After-hours · Library Bar" },
+      img:im("photo-1470337458703-46ad1756a187"), rating:4.8, dist:0.7,
+      cats:["wine","dinner"], tags:"Cocktail bar · Late night",
+      hours:[H(17,23.99),H(17,23.99),H(17,23.99),H(17,23.99),H(17,23.99),H(17,23.99),H(17,23.99)] },
+    { id:"teppan", name:"Teppanyaki KÖKI", featured:true, link:"sovare_7.html",
+      poster:{ glyph:STAR, kicker:"THE TEPPANYAKI", title:"MICHELIN", tagline:"An Autumn &amp; Winter Culinary Symphony" },
+      img:im("photo-1544025162-d76694265947"), rating:4.9, dist:0.9,
+      cats:["dinner"], tags:"Fine dining · Michelin · Teppanyaki",
+      hours:[H(18,22.5),null,H(18,22.5),H(18,22.5),H(18,22.5),H(18,22.5),H(18,22.5)] },
+    { id:"capella", name:"Capella", featured:true, link:null,
+      poster:{ glyph:FLOWER, kicker:"CHEF'S", title:"CAPELLA", tagline:"Celebrate the season" },
+      img:im("photo-1559339352-11d035aa65de"), rating:4.7, dist:1.1,
+      cats:["dinner","terrace","wine"], tags:"Restaurant · Tasting menu · Terrace",
+      hours:[H(12,22),H(12,22),H(12,22),H(12,22),H(12,22),H(12,22),H(12,22)] },
+    { id:"oats", name:"Oats & Co.", featured:false, link:null,
+      img:im("photo-1554118811-1e0d58224f24"), rating:4.6, dist:0.6,
+      cats:["brunch","vegan","coffee"], tags:"Brunch · All-day · Vegan",
+      hours:[H(8,16),H(8,16),H(8,16),H(8,16),H(8,16),H(8,16),H(8,16)] },
+    { id:"lumen", name:"Lumen Roastery", featured:false, link:null,
+      img:im("photo-1442512595331-e89e73853f31"), rating:4.7, dist:1.0,
+      cats:["coffee","brunch"], tags:"Specialty roaster · Bakery",
+      hours:[H(8,14),H(7,17),H(7,17),H(7,17),H(7,17),H(7,17),H(8,15)] },
+    { id:"fig", name:"Maison Fig", featured:false, link:null,
+      img:im("photo-1559339352-11d035aa65de"), rating:4.6, dist:1.3,
+      cats:["wine","terrace"], tags:"Wine bar · Terrace",
+      hours:[H(16,23.99),null,H(16,23.99),H(16,23.99),H(16,23.99),H(16,23.99),H(16,23.99)] },
+    { id:"verde", name:"Verde", featured:false, link:null,
+      img:im("photo-1466978913421-dad2ebd01d17"), rating:4.5, dist:1.5,
+      cats:["vegan","brunch","terrace"], tags:"Plant-based · Terrace",
+      hours:[H(9,21),H(9,21),H(9,21),H(9,21),H(9,21),H(9,21),H(9,21)] }
+  ];
+
+  /* ---------- real-time open/closed ---------- */
+  function nowMin(){ var n=new Date(); return n.getHours()*60+n.getMinutes(); }
+  function isOpen(p){ var d=new Date().getDay(), t=p.hours&&p.hours[d]; return !!(t && nowMin()>=t[0] && nowMin()<t[1]); }
+  function statusLabel(p){
+    if(isOpen(p)) return "Open now";
+    var d=new Date().getDay(), t=p.hours&&p.hours[d];
+    if(t && nowMin()<t[0]){ return "Opens "+String(Math.floor(t[0]/60)).padStart(2,"0")+":"+String(t[0]%60).padStart(2,"0"); }
+    return "Closed";
+  }
+
+  /* ---------- FEATURED POSTERS ---------- */
+  var wrap=document.getElementById("posters");
+  PLACES.filter(function(p){return p.featured;}).forEach(function(p){
+    var po=p.poster, el=document.createElement("div");
+    el.className="poster"; el.style.backgroundImage="url('"+p.img+"')";
+    el.innerHTML=
+      '<div class="scrim"></div>'+
+      '<div class="corner l">'+po.glyph+'<small>'+p.name+'</small></div>'+
+      '<div class="corner r">'+po.glyph+'</div>'+
+      '<div class="head"><div class="kicker">'+po.kicker+'</div><div class="title">'+po.title+'</div><div class="tagline">'+po.tagline+'</div></div>'+
+      '<div class="foot"><div class="mark">'+FLOWER+'</div><span class="status"></span></div>';
+    el.addEventListener("click",function(){ p.link ? (window.location.href=p.link) : showToast(p.name+(isOpen(p)?" — coming soon":" — currently closed")); });
+    p._poster=el; wrap.appendChild(el);
+  });
+
+  function refreshPosters(){
+    PLACES.forEach(function(p){
+      if(!p._poster) return;
+      var open=isOpen(p), pill=p._poster.querySelector(".status");
+      pill.className="status "+(open?"open":"closed"); pill.textContent=statusLabel(p);
+      p._poster.classList.toggle("is-closed",!open);
+    });
+  }
+  refreshPosters();
+
+  // center hero poster (2nd) on load
+  requestAnimationFrame(function(){
+    var c=wrap.querySelectorAll(".poster");
+    if(c[1]) wrap.scrollTo({left:c[1].offsetLeft-(wrap.clientWidth-c[1].offsetWidth)/2,behavior:"auto"});
+  });
+
+  /* ---------- SEARCH + FILTERS ---------- */
+  var state={ q:"", cat:"all" };
+  var searchBox=document.getElementById("search"),
+      input=document.getElementById("searchInput"),
+      editorial=document.getElementById("editorial"),
+      results=document.getElementById("results");
+
+  function active(){ return state.q.trim()!=="" || state.cat!=="all"; }
+  function matches(p){
+    var catOk = state.cat==="all" || (state.cat==="open" ? isOpen(p) : p.cats.indexOf(state.cat)>-1);
+    var q=state.q.trim().toLowerCase();
+    var hay=(p.name+" "+p.tags+" "+p.cats.join(" ")).toLowerCase();
+    return catOk && (!q || hay.indexOf(q)>-1);
+  }
+
+  function renderResults(){
+    var list=PLACES.filter(matches).sort(function(a,b){
+      var ao=isOpen(a),bo=isOpen(b);
+      if(ao!==bo) return ao?-1:1;          // open first
+      return a.dist-b.dist;                 // then nearest
+    });
+    var html='<div class="rhead"><h2>'+(state.cat==="open"?"Open now":state.cat==="all"?"Results":state.cat.charAt(0).toUpperCase()+state.cat.slice(1))+
+      '</h2><span class="count">'+list.length+' place'+(list.length===1?"":"s")+'</span></div>';
+    if(!list.length){
+      html+='<div class="empty"><div class="big">Nothing here</div>Try another search or filter.</div>';
+    } else {
+      list.forEach(function(p){
+        var open=isOpen(p);
+        html+='<div class="rcard" data-id="'+p.id+'">'+
+          '<div class="thumb" style="background-image:url(\''+p.img+'\')"></div>'+
+          '<div class="info"><div class="n">'+p.name+'</div><div class="tags">'+p.tags+'</div>'+
+            '<div class="row"><span class="star">'+STAR+p.rating.toFixed(1)+'</span><span class="dot"></span>'+
+            '<span>'+p.dist.toFixed(1)+' km</span><span class="dot"></span>'+
+            '<span class="'+(open?"open":"closed")+'">'+statusLabel(p)+'</span></div></div>'+
+          '<span class="go">'+CHEV+'</span></div>';
+      });
+    }
+    results.innerHTML=html;
+    results.querySelectorAll(".rcard").forEach(function(card){
+      var p=PLACES.filter(function(x){return x.id===card.dataset.id;})[0];
+      card.addEventListener("click",function(){ p.link ? (window.location.href=p.link) : showToast(p.name+(isOpen(p)?" — profile coming soon":" — currently closed")); });
+    });
+  }
+
+  function update(){
+    searchBox.classList.toggle("has-q", state.q!=="");
+    if(active()){ editorial.style.display="none"; results.classList.add("show"); renderResults(); }
+    else { editorial.style.display=""; results.classList.remove("show"); }
+  }
+
+  input.addEventListener("input",function(){ state.q=this.value; update(); });
+  document.getElementById("clearSearch").addEventListener("click",function(){ input.value=""; state.q=""; input.focus(); update(); });
+  document.getElementById("chips").addEventListener("click",function(e){
+    var b=e.target.closest(".chip"); if(!b) return;
+    this.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active");});
+    b.classList.add("active"); state.cat=b.dataset.cat; update();
+  });
+
+  /* ---------- MEAL BANNERS ---------- */
+  var DAYPARTS={breakfast:[360,660],lunch:[660,900],apero:[900,1080],dinner:[1080,1410]};
+  function currentDaypart(){ var m=nowMin(); for(var k in DAYPARTS){ if(m>=DAYPARTS[k][0]&&m<DAYPARTS[k][1]) return k; } return null; }
+  function refreshMeals(){ var a=currentDaypart(); document.querySelectorAll(".meal").forEach(function(el){ el.classList.toggle("now",el.dataset.meal===a); }); }
+  refreshMeals();
+  document.querySelectorAll(".meal").forEach(function(el){ el.addEventListener("click",function(){
+    window.location.href = "catalog.html?meal=" + el.dataset.meal;
+  }); });
+
+  /* ---------- ACTIONS / PROMOS ---------- */
+  var LABELS={delivery:"Delivery — coming soon",pickup:"Pickup — coming soon",freetable:"Free tables today — coming soon",sale:"Today's deals — coming soon"};
+  document.querySelectorAll("[data-act]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var a=b.dataset.act;
+      if(a==="booking"||a==="discover"){ window.location.href="sovare_7.html"; return; }
+      showToast(LABELS[a]||"Coming soon");
+    });
+  });
+  document.getElementById("brandmark").addEventListener("click",function(){ showToast("inRadius · Leuven"); });
+
+  /* keep everything live */
+  setInterval(function(){ refreshPosters(); refreshMeals(); if(active()) renderResults(); }, 30000);
+
+  var toastTimer;
+  function showToast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},2000); }
+})();
+</script>
+</body>
+</html>

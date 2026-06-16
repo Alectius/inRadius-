@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>inRadius — Collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Abhaya+Libre:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#000000;--panel:#141312;--ink:#ffffff;
+    --ink-dim:rgba(255,255,255,.72);--ink-faint:rgba(255,255,255,.45);
+    --gold:#c9a86a;--radius:18px;
+    --display:'Italiana',serif;--serif:'Abhaya Libre',serif;--sans:'Barlow',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0a0908;font-family:var(--serif);color:var(--ink);
+    display:flex;justify-content:center;align-items:flex-start;min-height:100vh}
+  .app{width:100%;max-width:430px;background:var(--bg);min-height:100vh;position:relative;
+    overflow-x:hidden;box-shadow:0 0 80px rgba(0,0,0,.9);padding-bottom:20px}
+  @media(min-width:480px){body{padding:24px 0}.app{border-radius:28px;min-height:calc(100vh - 48px);overflow:hidden;border:1px solid #1d1d1d}}
+  a{color:inherit;text-decoration:none}::-webkit-scrollbar{display:none}
+
+  /* ---------- TOP BAR ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 0}
+  .back{width:38px;height:38px;border-radius:50%;border:1px solid #2a2724;background:rgba(255,255,255,.02);
+    cursor:pointer;display:grid;place-items:center;transition:border-color .2s,background .2s}
+  .back:hover{border-color:var(--ink);background:rgba(255,255,255,.06)}
+  .back svg{width:17px;height:17px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .points{display:inline-flex;align-items:center;gap:6px;background:#f3efe7;color:#1a1714;
+    border-radius:999px;padding:5px 12px;font-family:var(--sans);font-weight:600;font-size:11px;letter-spacing:.02em}
+  .points b{font-size:13px}
+  .points svg{width:13px;height:13px;fill:var(--gold)}
+
+  /* ---------- HEADER ---------- */
+  .chead{text-align:center;padding:14px 20px 20px}
+  .chead .now{font-family:var(--display);font-size:15px;letter-spacing:.46em;text-transform:uppercase}
+  .chead .foryour{font-family:var(--display);font-size:21px;letter-spacing:.02em;font-style:italic;margin:2px 0 4px;
+    font-feature-settings:"ital";opacity:.95}
+  .chead h1{font-family:var(--display);font-size:48px;letter-spacing:.07em;line-height:1;text-transform:uppercase}
+  @media(max-width:380px){.chead h1{font-size:40px}}
+
+  /* ---------- MOSAIC ---------- */
+  .grid{padding:0 16px}
+  .crow{display:grid;gap:12px;margin-bottom:12px}
+  .tile{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;
+    background:#1b1b1b center/cover no-repeat;box-shadow:0 10px 26px rgba(0,0,0,.4);
+    transition:transform .25s ease}
+  .tile:hover{transform:translateY(-3px)}
+  .tile:active{transform:scale(.98)}
+  .tile .ov{position:absolute;inset:0}
+  .tile.t-center .ov{background:linear-gradient(rgba(0,0,0,.32),rgba(0,0,0,.32))}
+  .tile.t-bottom .ov{background:linear-gradient(to top,rgba(0,0,0,.74),rgba(0,0,0,.05) 62%)}
+  .tile.t-top .ov{background:linear-gradient(to bottom,rgba(0,0,0,.66),rgba(0,0,0,.05) 60%)}
+  .tile.t-plain .ov{background:linear-gradient(to top,rgba(0,0,0,.28),rgba(0,0,0,0) 50%)}
+  .tile .cap{position:absolute;left:0;right:0;z-index:2;padding:16px;text-align:center}
+  .tile.t-center .cap{top:50%;transform:translateY(-50%)}
+  .tile.t-bottom .cap{bottom:0}
+  .tile.t-top .cap{top:0}
+  .tile .ckicker{font-family:var(--display);font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+  .tile .ctitle{font-family:var(--display);font-size:27px;letter-spacing:.04em;line-height:1.04;margin-top:5px}
+  .tile.lc .ctitle{text-transform:none;letter-spacing:.02em}
+  .tile .csub{font-family:var(--sans);font-size:8px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.72);margin-top:8px}
+  .tile .ccta{display:inline-block;margin-top:11px;font-family:var(--display);font-size:11px;letter-spacing:.28em;
+    text-transform:uppercase;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:4px;padding:6px 14px}
+  .tile .pts{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;gap:4px;
+    background:rgba(0,0,0,.5);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.25);
+    color:#fff;font-family:var(--sans);font-size:9px;font-weight:600;padding:3px 8px;border-radius:999px}
+  .tile .pts svg{width:10px;height:10px;fill:var(--gold)}
+
+  /* ---------- FOOTER MARK ---------- */
+  .brandmark{display:flex;justify-content:center;padding:24px 0 14px}
+  .brandmark svg{width:46px;height:46px;fill:none;stroke:var(--ink);stroke-width:1.4;opacity:.92;cursor:pointer}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#161616;
+    border:1px solid #2e2e2e;color:var(--ink);font-size:13px;padding:10px 20px;border-radius:30px;z-index:60;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <button class="back" id="back" aria-label="Back">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <span class="points"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7L12 16l-6.3 4.3 2.3-7-6-4.4h7.6z"/></svg><b>255</b> points</span>
+  </div>
+
+  <header class="chead">
+    <div class="now">Now Open</div>
+    <div class="foryour">for your</div>
+    <h1 id="title">Breakfast</h1>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="brandmark" id="brandmark">
+    <svg viewBox="0 0 48 48" aria-label="inRadius"><circle cx="24" cy="16" r="9"/><circle cx="24" cy="32" r="9"/><circle cx="16" cy="24" r="9"/><circle cx="32" cy="24" r="9"/></svg>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var I = "https://images.unsplash.com/";
+  function img(id,w){ return I+id+"?w="+(w||600)+"&q=80&auto=format&fit=crop"; }
+
+  /* ===== COLLECTIONS — edit cards / images / text per meal here ===== */
+  var CATS = {
+    breakfast: { title:"Breakfast", rows:[
+      { h:232, cols:3, items:[
+        { img:img("photo-1495474472287-4d71bcdd2085",400), pos:"bottom", lc:true, title:"coffee.", sub:"[kɒf-ee] · noun" },
+        { img:img("photo-1533920379810-6bedac961555",400), pos:"center", kicker:"It's", title:"Brunch Time" },
+        { img:img("photo-1525351484163-7529414344d8",400), pos:"top", kicker:"the perfect", title:"A good\nBRUNCH" }
+      ]},
+      { h:150, cols:2, items:[
+        { img:img("photo-1482049016688-2d3e1b311543",500), pos:"plain" },
+        { img:img("photo-1461023058943-07fcbe16d735",500), pos:"plain" }
+      ]},
+      { h:236, cols:1, items:[
+        { img:img("photo-1517701550927-30cf4ba1dba5",800), pos:"center", lc:true, kicker:"house specials", title:"Coconut & Vanilla", sub:"Iced specialty coffee" }
+      ]}
+    ]},
+    lunch: { title:"Lunch", rows:[
+      { h:238, cols:2, items:[
+        { img:img("photo-1555939594-58d7cb561ad1",500), pos:"plain" },
+        { img:img("photo-1414235077428-338989a2e8c0",500), pos:"bottom", kicker:"midday", title:"Long lunch" }
+      ]},
+      { h:150, cols:2, items:[
+        { img:img("photo-1482049016688-2d3e1b311543",500), pos:"plain" },
+        { img:img("photo-1461023058943-07fcbe16d735",500), pos:"plain" }
+      ]},
+      { h:210, cols:1, items:[
+        { img:img("photo-1559925393-8be0ec4767c8",800), pos:"top", title:"Varmuteo", sub:"Open now · Estrella Damm" }
+      ]}
+    ]},
+    dinner: { title:"Dinner", rows:[
+      { h:172, cols:1, items:[
+        { img:img("photo-1519710164239-da123dc03ef4",800), pos:"center", kicker:"Designer Furniture", title:"ROCO.Co", sub:"Quality in every detail · E. 2000" }
+      ]},
+      { h:150, cols:3, items:[
+        { img:img("photo-1510812431401-41d2bd2722f3",400), pos:"plain" },
+        { img:img("photo-1551024709-8f23befc6f87",400), pos:"top", kicker:"Fernando", sub:"Sherry · Fino" },
+        { img:img("photo-1546833999-b9f581a1996d",400), pos:"plain" }
+      ]},
+      { h:236, cols:2, items:[
+        { img:img("photo-1559339352-11d035aa65de",500), pos:"bottom", title:"Harvest" },
+        { img:img("photo-1558030006-450675393462",500), pos:"bottom", kicker:"Truffle-infused", title:"Wagyu Beef", cta:"Available Now" }
+      ]}
+    ]},
+    apero: { title:"Apéro", rows:[
+      { h:232, cols:3, items:[
+        { img:img("photo-1560512823-829485b8bf24",400), pos:"bottom", kicker:"golden hour", title:"Spritz" },
+        { img:img("photo-1510812431401-41d2bd2722f3",400), pos:"center", title:"Wine" },
+        { img:img("photo-1514362545857-3bc16c4c7d1b",400), pos:"bottom", kicker:"o'clock", title:"Apéro" }
+      ]},
+      { h:150, cols:2, items:[
+        { img:img("photo-1452195100486-9cc805987862",500), pos:"plain" },
+        { img:img("photo-1521305916504-4a1121188589",500), pos:"plain" }
+      ]},
+      { h:212, cols:1, items:[
+        { img:img("photo-1470337458703-46ad1756a187",800), pos:"center", kicker:"every evening · 17—19h", title:"Happy Hour", sub:"Two for one · selected drinks" }
+      ]}
+    ]}
+  };
+
+  var STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7L12 16l-6.3 4.3 2.3-7-6-4.4h7.6z"/></svg>';
+
+  function param(){
+    var m = (location.search.match(/[?&]meal=([^&]+)/) || [])[1];
+    if(!m && location.hash) m = location.hash.replace("#","");
+    return (m||"breakfast").toLowerCase();
+  }
+  var meal = param();
+  var data = CATS[meal] || CATS.breakfast;
+  document.getElementById("title").textContent = data.title;
+  document.title = "inRadius — " + data.title;
+
+  var grid = document.getElementById("grid");
+  data.rows.forEach(function(row){
+    var r = document.createElement("div");
+    r.className = "crow";
+    r.style.gridTemplateColumns = "repeat(" + (row.cols || row.items.length) + ",1fr)";
+    row.items.forEach(function(it){
+      var t = document.createElement("div");
+      t.className = "tile t-" + (it.pos || "plain") + (it.lc ? " lc" : "");
+      t.style.backgroundImage = "url('" + it.img + "')";
+      t.style.height = row.h + "px";
+      var cap = "";
+      if(it.kicker || it.title || it.sub || it.cta){
+        cap = '<div class="cap">' +
+          (it.kicker ? '<div class="ckicker">'+it.kicker+'</div>' : '') +
+          (it.title ? '<div class="ctitle">'+it.title.replace(/\n/g,"<br>")+'</div>' : '') +
+          (it.sub ? '<div class="csub">'+it.sub+'</div>' : '') +
+          (it.cta ? '<span class="ccta">'+it.cta+'</span>' : '') +
+        '</div>';
+      }
+      t.innerHTML = '<div class="ov"></div>' + cap +
+        '<span class="pts">'+STAR+(10+Math.floor(Math.random()*40))+'</span>';
+      t.addEventListener("click", function(){ showToast((it.title || data.title) + " — details coming soon"); });
+      r.appendChild(t);
+    });
+    grid.appendChild(r);
+  });
+
+  /* nav */
+  document.getElementById("back").addEventListener("click", function(){
+    if(document.referrer && /home\.html/.test(document.referrer)) history.back();
+    else window.location.href = "home.html";
+  });
+  document.getElementById("brandmark").addEventListener("click", function(){ window.location.href = "home.html"; });
+
+  var toastTimer;
+  function showToast(msg){
+    var el = document.getElementById("toast");
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1900);
+  }
+})();
+</script>
+</body>
+</html>
